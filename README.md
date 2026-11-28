@@ -21,7 +21,7 @@ Sistema-Especialista/
 ├── make_kb.py                # Criação e definição das regras e fatos da base
 ├── sistema_especialista.py   # Aplicação principal e motor de inferência
 └── test_kb.py                # Testes e validação da base de conhecimento
-
+```
 # Requisitos
 Esse projeto depende da biblioteca **experta** do Python.
 ```cmd
