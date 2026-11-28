@@ -178,6 +178,7 @@ class SistemaEspecialista(KnowledgeEngine):
                 if self.eval_response(f) == 1 and f['rule'] != ignore_question:
                     break
 
+    # Realiza as perguntas relacionadas a categoria 'sound'
     def ask_sound(self):
         extra_questions = ["depois_da_atualizacao"]
         question_filter = "sound"
@@ -203,6 +204,34 @@ class SistemaEspecialista(KnowledgeEngine):
         extra_questions = ['pouco_espaco_no_disco']
         question_filter = "blue_screen"
         ignore_question = "tela_azul"
+        self.ask_question(question_filter, ignore_question, extra_questions)
+
+    # Realiza as perguntas relacionadas a categoria 'blank_screen'
+    def ask_blank_screen(self):
+        extra_questions = ['depois_da_atualizacao']
+        question_filter = "blank_screen"
+        ignore_question = "tela_preta"
+        self.ask_question(question_filter, ignore_question, extra_questions)
+
+    # Realiza as perguntas relacionadas a categoria 'bluetooth'
+    def ask_bluetooth(self):
+        extra_questions = ['depois_da_atualizacao']
+        question_filter = "bluetooth"
+        ignore_question = "problema_no_bluetooth"
+        self.ask_question(question_filter, ignore_question, extra_questions)
+
+    # Realiza as perguntas relacionadas a categoria 'slow_pc'
+    def ask_slow_pc(self):
+        extra_questions = ['pouco_espaco_no_disco']
+        question_filter = "slow_pc"
+        ignore_question = "pc_lento"
+        self.ask_question(question_filter, ignore_question, extra_questions)
+
+    # Realiza as perguntas relacionadas a categoria 'windows_update'
+    def ask_windows_update(self):
+        extra_questions = ['pouco_espaco_no_disco']
+        question_filter = "windows_update"
+        ignore_question = "atualizacao_falha"
         self.ask_question(question_filter, ignore_question, extra_questions)
 
     # Regras de Audio
@@ -430,26 +459,11 @@ class SistemaEspecialista(KnowledgeEngine):
         if not self.eval_solution(conclusion, solution, rule):
             self.ask_blue_screen()
 
-
-      # Realiza as perguntas relacionadas a categoria 'blank_screen'
-    def ask_blank_screen(self):
-        extra_questions = ['depois_da_atualizacao']
-        question_filter = "blank_screen"
-        ignore_question = "tela_preta"
-        self.ask_question(question_filter, ignore_question, extra_questions)
-
-    # Realiza as perguntas relacionadas a categoria 'bluetooth'
-    def ask_bluetooth(self):
-        extra_questions = ['depois_da_atualizacao']
-        question_filter = "bluetooth"
-        ignore_question = "problema_no_bluetooth"
-        self.ask_question(question_filter, ignore_question, extra_questions)
-
- # Regras de tela preta
+    # Regras de tela preta
     # R19:
     @Rule(
         AS.p1 << Problem(rule=L("tela_preta"), value=L(True)),
-AS.p2 << Problem(rule=L("ponteiro_visivel"), value=L(True)),
+        AS.p2 << Problem(rule=L("ponteiro_visivel"), value=L(True)),
         salience=-19)
     def blank_screen_cursor_visible(self, **ps):
         conclusion = "Windows Explorer stagnou."
@@ -544,20 +558,7 @@ AS.p2 << Problem(rule=L("ponteiro_visivel"), value=L(True)),
         if not self.eval_solution(conclusion, solution, rule):
             self.ask_bluetooth()
 
-# Realiza as perguntas relacionadas a categoria 'slow_pc'
-    def ask_slow_pc(self):
-        extra_questions = ['pouco_espaco_no_disco']
-        question_filter = "slow_pc"
-        ignore_question = "pc_lento"
-        self.ask_question(question_filter, ignore_question, extra_questions)
-
-    # Realiza as perguntas relacionadas a categoria 'windows_update'
-    def ask_windows_update(self):
-        extra_questions = ['pouco_espaco_no_disco']
-        question_filter = "windows_update"
-        ignore_question = "atualizacao_falha"
-        self.ask_question(question_filter, ignore_question, extra_questions)
-# Regras para PC Lento
+    # Regras para PC Lento
     # R27:
     @Rule(
         AS.p1 << Problem(rule=L("pc_lento"), value=L(True)),
@@ -654,11 +655,11 @@ AS.p2 << Problem(rule=L("ponteiro_visivel"), value=L(True)),
         if not self.eval_solution(conclusion, solution, rule):
             self.ask_windows_update()
             
-     def show_sources(self):
-        print("\nFontes das regras")
-        for k, s in self.sources.sources.items():
-            print(f"{k}: {s}")
-        os.system('pause')
+            def show_sources(self):
+                print("\nFontes das regras")
+                for k, s in self.sources.sources.items():
+                    print(f"{k}: {s}")
+                    os.system('pause')
 
     def make_rule_list(self, rule_filter=None):
         rules = self.get_rules()
@@ -717,7 +718,6 @@ AS.p2 << Problem(rule=L("ponteiro_visivel"), value=L(True)),
                 print("Digite sim (s) ou nao (n).")
 
 
-
     def eval_response(self, question):
         while True:
             response = input(question['question']).lower()
@@ -731,6 +731,27 @@ AS.p2 << Problem(rule=L("ponteiro_visivel"), value=L(True)),
             else:
                 self.declare(Problem(rule=question['rule'], value=False))
                 return 0
+
+    def eval_solution(self, conclusion, solution, rule):
+        print("\nConclusao: ", conclusion)
+        print("Solucao: ", solution, "\n")
+        self.conclusions_new.append(conclusion)
+        self.solutions_new.append(solution)
+
+        self.rules_fired_new.append(rule)
+        if self.ask_solution_fit():
+            self.rule_solved_problem_new.append(rule)
+            self.conclusion_solved_new.append(conclusion)
+            self.solution_solved_new.append(solution)
+            return True
+        else:
+            return False
+
+    def show_sources(self):
+        print("\nFontes das regras")
+        for k, s in self.sources.sources.items():
+            print(f"{k}: {s}")
+        os.system('pause')
 
     # Mostrar Solucao
     @Rule(AS.f << Fact(action="diagnosing"),

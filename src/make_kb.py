@@ -1,4 +1,3 @@
-#!usr/bin/env python3
 import json
 
 kb = (
@@ -177,19 +176,6 @@ kb = (
      "expected_answer": ["sim", "s"],
      },
 
-)
-
-
-def main():
-    with open("../knowledge_base.json", "w", encoding="utf-8") as file:
-        s = json.dumps(kb, indent=4)
-        #print(s)
-        file.write(s)
-
-
-if __name__ == "__main__":
-    main()
-
     # PC Lento
     {"category":"slow_pc",
      "rule":"pc_lento",
@@ -240,7 +226,15 @@ if __name__ == "__main__":
      "expected_answer": ["sim", "s"],
      },
 
-    
+)
 
 
+def main():
+    with open("../knowledge_base.json", "w", encoding="utf-8") as file:
+        s = json.dumps(kb, indent=4)
+        #print(s)
+        file.write(s)
 
+
+if __name__ == "__main__":
+    main()
