@@ -126,19 +126,6 @@ kb = (
      "question":"O problema persiste apos tentar os passos anteriores? ",
      "expected_answer": ["sim", "s"],
      },
-
-)
-
-
-def main():
-    with open("../knowledge_base.json", "w", encoding="utf-8") as file:
-        s = json.dumps(kb, indent=4)
-        #print(s)
-        file.write(s)
-
-
-if __name__ == "__main__":
-    main()
     
  # Tela Preta
     {"category":"blank_screen",
@@ -189,6 +176,20 @@ if __name__ == "__main__":
      "question":"O dispositivo Bluetooth nao aparece nas configuracoes mas aparece no Gerenciador de Dispositivos? ",
      "expected_answer": ["sim", "s"],
      },
+
+)
+
+
+def main():
+    with open("../knowledge_base.json", "w", encoding="utf-8") as file:
+        s = json.dumps(kb, indent=4)
+        #print(s)
+        file.write(s)
+
+
+if __name__ == "__main__":
+    main()
+    
 
 
 
