@@ -653,4 +653,174 @@ AS.p2 << Problem(rule=L("ponteiro_visivel"), value=L(True)),
         rule = self.build_fired_rule(34, conclusion, **ps)
         if not self.eval_solution(conclusion, solution, rule):
             self.ask_windows_update()
+            
+     def show_sources(self):
+        print("\nFontes das regras")
+        for k, s in self.sources.sources.items():
+            print(f"{k}: {s}")
+        os.system('pause')
+
+    def make_rule_list(self, rule_filter=None):
+        rules = self.get_rules()
+        rule_list = []
+        formatted_rules = []
+        if rule_filter:
+            for r in rules:
+                p = str(r)
+                if rule_filter in p:
+                    rule_list.append(p)
+        else:
+            for r in rules:
+                p = str(r)
+                rule_list.append(p)
+
+        for fr in rule_list:
+            prev = fr.split()[:-5]
+            after = " ".join(prev)
+            formatted_rules.append(after)
+
+        return formatted_rules
+
+    def build_fired_rule(self, rule_num, conclusion, **kwargs):
+        rule = f"R{rule_num}:"
+        i = 0
+        for k, p in kwargs.items():
+            rule += " " if i < 1 else " + "
+            rule += p['rule']
+            i += 1
+        rule += " -> " + conclusion
+        return rule
+
+    def show_all_rules(self):
+        print("\nRegras\n")
+        i = 1
+        for r in self.rule_list:
+            print(f"R{i}: {r}")
+            i += 1
+        os.system('pause')
+
+    def show_why(self, question):
+        filtered_rules = self.make_rule_list(question['rule'])
+        print("\nEstou testando as seguintes regras:")
+        for fr in filtered_rules:
+            print(fr)
+        print("")
+
+    def ask_solution_fit(self):
+        while True:
+            response = input("O problema foi resolvido? ").lower()
+            if response == "s" or response == "sim":
+                return True
+            elif response == "n" or response == "nao":
+                return False
+            else:
+                print("Digite sim (s) ou nao (n).")
+
+
+
+    def eval_response(self, question):
+        while True:
+            response = input(question['question']).lower()
+            if response not in ["sim", "s", "nao", "n", "explicar", "?"]:
+                continue
+            if response in question["expected_answer"]:
+                self.declare(Problem(rule=question['rule'], value=True))
+                return 1
+            elif response == "explicar" or response == "?":
+                self.show_why(question)
+            else:
+                self.declare(Problem(rule=question['rule'], value=False))
+                return 0
+
+    # Mostrar Solucao
+    @Rule(AS.f << Fact(action="diagnosing"),
+          salience=-99)
+    def show_answer(self, f):
+        if not self.conclusions_new and not self.solutions_new:
+            conclusion = "Nao foi possivel chegar a uma conclusao com as informacoes adquiridas."
+            solution = "E recomendado buscar ajuda de um profissional."
+            self.conclusions_new.append(conclusion)
+            self.solutions_new.append(solution)
+
+        if not self.rule_solved_problem_new:
+            argument = "Nenhuma regra foi capaz de resolver o seu problema."
+            self.rule_solved_problem_new.append(argument)
+
+        if not self.rules_fired_new:
+            argument = "Nenhuma regra disparada"
+            self.rules_fired_new.append(argument)
+
+        if not self.conclusion_solved_new and not self.solution_solved_new:
+            conclusion = "Nao foi possivel chegar a uma conclusao com as informacoes adquiridas."
+            solution = "E recomendado buscar ajuda de um profissional."
+            self.conclusion_solved_new.append(conclusion)
+            self.solution_solved_new.append(solution)
+
+        self.conclusions_old = self.conclusions_new.copy()
+        self.solutions_old = self.solutions_new.copy()
+        self.conclusions_new = []
+        self.solutions_new = []
+
+        self.conclusion_solved_old = self.conclusion_solved_new.copy()
+        self.solution_solved_old = self.solution_solved_new.copy()
+        self.conclusion_solved_new = []
+        self.solution_solved_new = []
+
+        self.rule_solved_problem_old = self.rule_solved_problem_new.copy()
+        self.rules_fired_old = self.rules_fired_new.copy()
+        self.rule_solved_problem_new = []
+        self.rules_fired_new = []
+
+        print("="*80)
+        print("Resultado do Diagnostico")
+        print("="*80,"\n")
+
+        self.show_old_answer()
+
+        self.retract(f)
+        problems = self.facts.copy()
+        for k, p in problems.items():
+            if isinstance(p, Problem) or isinstance(p, Category):
+                self.retract(p)
+
+        self.questions_asked = []
+
+
+    def show_rules(self):
+        print("\nRegra que resolveu o problema\n")
+        for r in self.rule_solved_problem_old:
+            r = r.replace("_", " ")
+            print(r)
+
+        print("")
+        for c, s in zip(self.conclusion_solved_old, self.solution_solved_old):
+            print(f"Conclusao: {c}")
+            print(f"Solucao: {s}")
+
+        print("\nTodas as regras disparadas\n")
+        for r in self.rules_fired_old:
+            r.replace("_", " ")
+            print (r)
+
+        print("")
+
+    def show_old_answer(self):
+        if not self.conclusions_old or not self.solutions_old:
+            print("\nNenhum diagnostico na memoria\n")
+        else:
+            self.show_rules()
+
+            length = len(self.conclusions_old)
+            for i in range(0, length):
+                num = " " + str(i + 1) if (length != 1) else ""
+                print(f"Conclusao{num}: {self.conclusions_old[i]}")
+                print(f"Solucao  {num}: {self.solutions_old[i]}\n")
+
+        os.system('pause')
+
+
+if __name__ == "__main__":
+    se = SistemaEspecialista()
+    se.reset()
+    se.run()
 
