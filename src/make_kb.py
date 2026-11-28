@@ -189,6 +189,57 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+    # PC Lento
+    {"category":"slow_pc",
+     "rule":"pc_lento",
+     "question":"O seu computador esta lento? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    {"category":"slow_pc",
+     "rule":"inicializacao_lenta",
+     "question":"O seu computador demora muito tempo para iniciar? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    {"category":"slow_pc",
+     "rule":"muitos_aplicativos_abertos",
+     "question":"Voce tem muitos aplicativos ou paginas de navegador abertos? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    {"category":"slow_pc",
+     "rule":"atividade_suspeita",
+     "question":"Voce ve pop-ups ou programas desconhecidos rodando? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    # Atualizacao do Windows
+    {"category":"windows_update",
+     "rule":"atualizacao_falha",
+     "question":"O windows esta falhando ao atualizar? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    {"category":"windows_update",
+     "rule":"conexao_instavel",
+     "question":"A sua conexao e instavel ou o computador nao esta conectado a fonte de energia? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    {"category":"windows_update",
+     "rule":"data_e_hora_erradas",
+     "question":"A data e hora do seu computador estao erradas? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    {"category":"windows_update",
+     "rule":"erro_de_atualizacao_persiste",
+     "question":"O erro de atualizacao persiste mesmo sem problemas com a internet, armazenamento e data/hora? ",
+     "expected_answer": ["sim", "s"],
+     },
+
     
 
 
