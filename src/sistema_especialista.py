@@ -205,10 +205,6 @@ class SistemaEspecialista(KnowledgeEngine):
         ignore_question = "tela_azul"
         self.ask_question(question_filter, ignore_question, extra_questions)
 
-
-
-—--------
-
     # Regras de Audio
     # R01:
     @Rule(
@@ -433,3 +429,118 @@ class SistemaEspecialista(KnowledgeEngine):
         rule = self.build_fired_rule(18, conclusion, **ps)
         if not self.eval_solution(conclusion, solution, rule):
             self.ask_blue_screen()
+
+
+      # Realiza as perguntas relacionadas a categoria 'blank_screen'
+    def ask_blank_screen(self):
+        extra_questions = ['depois_da_atualizacao']
+        question_filter = "blank_screen"
+        ignore_question = "tela_preta"
+        self.ask_question(question_filter, ignore_question, extra_questions)
+
+    # Realiza as perguntas relacionadas a categoria 'bluetooth'
+    def ask_bluetooth(self):
+        extra_questions = ['depois_da_atualizacao']
+        question_filter = "bluetooth"
+        ignore_question = "problema_no_bluetooth"
+        self.ask_question(question_filter, ignore_question, extra_questions)
+
+ # Regras de tela preta
+    # R19:
+    @Rule(
+        AS.p1 << Problem(rule=L("tela_preta"), value=L(True)),
+AS.p2 << Problem(rule=L("ponteiro_visivel"), value=L(True)),
+        salience=-19)
+    def blank_screen_cursor_visible(self, **ps):
+        conclusion = "Windows Explorer stagnou."
+        solution = "Pressione Ctrl+Shift+Esc, encontre Windows Explorer e selecione Reiniciar (ou execute explorer.exe)."
+        rule = self.build_fired_rule(19, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_blank_screen()
+
+    # R20:
+    @Rule(
+        AS.p1 << Problem(rule=L("tela_preta"), value=L(True)),
+        AS.p2 << Problem(rule=L("monitor_externo"), value=L(True)),
+        salience=-20)
+    def blank_screen_external_display(self, **ps):
+        conclusion = "Problema na conexao de exibicao."
+        solution = "Verifique os cabos, tente outro monitor ou cabo. Em um laptop, disconecte os monitores externos."
+        rule = self.build_fired_rule(20, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_blank_screen()
+
+    # R21:
+    @Rule(
+        AS.p1 << Problem(rule=L("tela_preta"), value=L(True)),
+        AS.p2 << Problem(rule=L("depois_da_atualizacao"), value=L(True)),
+        salience=-21)
+    def blank_screen_after_update(self, **ps):
+        conclusion = "Problema no driver grafico apos atualizacao recente."
+        solution = "Inicie o computador no Modo de Seguranca e faca um rollback do driver grafico no Gerenciador de Dispositivos."
+        rule = self.build_fired_rule(21, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_blank_screen()
+
+    # R22:
+    @Rule(
+        AS.p1 << Problem(rule=L("tela_preta"), value=L(True)),
+        AS.p2 << Problem(rule=L("comecou_recentemente"), value=L(True)),
+        salience=-22)
+    def blank_screen_began_recently(self, **ps):
+        conclusion = "Uma mudanca recente no sistema causou o problema."
+        solution = "Faca uma Restauracao do Sistema para um ponto de restauracao antes do problema comecar."
+        rule = self.build_fired_rule(22, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_blank_screen()
+
+    # Regras Bluetooth
+    # R23:
+    @Rule(
+        AS.p1 << Problem(rule=L("problema_no_bluetooth"), value=L(True)),
+        AS.p2 << Problem(rule=L("bluetooth_desativado"), value=L(True)),
+        salience=-23)
+    def bluetooth_off(self, **ps):
+        conclusion = "Bluetooth esta desativado no seu computador."
+        solution = "Ative o Bluetooth (tambem verifique o botao fisico nos laptops)."
+        rule = self.build_fired_rule(23, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_bluetooth()
+
+    # R24:
+    @Rule(
+        AS.p1 << Problem(rule=L("problema_no_bluetooth"), value=L(True)),
+        AS.p2 << Problem(rule=L("dispositivo_bluetooth_nao_esta_pronto"), value=L(True)),
+        salience=-24)
+    def bluetooth_device_not_ready(self, **ps):
+        conclusion = "Dispositivo Bluetooth nao esta preparado."
+        solution = "Ligue a carregue o dispositivo, coloque em modo de pareamento e aproxime ele do alcance do bluetooth."
+        rule = self.build_fired_rule(24, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_bluetooth()
+
+    # R25:
+    @Rule(
+        AS.p1 << Problem(rule=L("problema_no_bluetooth"), value=L(True)),
+        AS.p2 << Problem(rule=L("dispositivo_bluetooth_nao_aparece_no_gerenciador_de_dispositivos"),
+                         value=L(True)),
+        salience=-25)
+    def bluetooth_missing_but_ind_device_manager(self, **ps):
+        conclusion = "Adaptador bluetooth nao esta carregado corretamente."
+        solution = "Desinstale o adaptador Bluetooth no Gerenciador de Dispositivos e reinicie o computador."
+        rule = self.build_fired_rule(25, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_bluetooth()
+
+    # R26:
+    @Rule(
+        AS.p1 << Problem(rule=L("problema_no_bluetooth"), value=L(True)),
+        AS.p2 << Problem(rule=L("depois_da_atualizacao"), value=L(True)),
+        salience=-26)
+    def bluetooth_after_update(self, **ps):
+        conclusion = "Driver Bluetooth desatualizado ou incompativel."
+        solution = "Instale o driver Bluetooth mais recente (Gerenciador de Dispositivos ou Atualizacao do Windows)."
+        rule = self.build_fired_rule(26, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_bluetooth()
+
