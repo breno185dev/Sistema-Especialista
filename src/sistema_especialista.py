@@ -544,3 +544,113 @@ AS.p2 << Problem(rule=L("ponteiro_visivel"), value=L(True)),
         if not self.eval_solution(conclusion, solution, rule):
             self.ask_bluetooth()
 
+# Realiza as perguntas relacionadas a categoria 'slow_pc'
+    def ask_slow_pc(self):
+        extra_questions = ['pouco_espaco_no_disco']
+        question_filter = "slow_pc"
+        ignore_question = "pc_lento"
+        self.ask_question(question_filter, ignore_question, extra_questions)
+
+    # Realiza as perguntas relacionadas a categoria 'windows_update'
+    def ask_windows_update(self):
+        extra_questions = ['pouco_espaco_no_disco']
+        question_filter = "windows_update"
+        ignore_question = "atualizacao_falha"
+        self.ask_question(question_filter, ignore_question, extra_questions)
+# Regras para PC Lento
+    # R27:
+    @Rule(
+        AS.p1 << Problem(rule=L("pc_lento"), value=L(True)),
+        AS.p2 << Problem(rule=L("atividade_suspeita"), value=L(True)),
+        salience=-27)
+    def slow_pc_suspicious_activity(self, **ps):
+        conclusion = "Possivel infeccao por malware."
+        solution = "Faca um scan completo de malware (Windows Security) and remova qualquer ameaca."
+        rule = self.build_fired_rule(27, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_slow_pc()
+    # R28:
+    @Rule(
+        AS.p1 << Problem(rule=L("pc_lento"), value=L(True)),
+        AS.p2 << Problem(rule=L("pouco_espaco_no_disco"), value=L(True)),
+        salience=-28)
+    def slow_pc_low_disk_space(self, **ps):
+        conclusion = "Pouco espaco de armazenamento esta reduzindo o desempenho do computador."
+        solution = "Libere espaco no disco usando Sensor de Armazenamento ou Recomendacoes de Limpeza."
+        rule = self.build_fired_rule(28, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_slow_pc()
+
+    # R29:
+    @Rule(
+        AS.p1 << Problem(rule=L("pc_lento"), value=L(True)),
+        AS.p2 << Problem(rule=L("inicializacao_lenta"), value=L(True)),
+        salience=-29)
+    def slow_pc_slow_startup(self, **ps):
+        conclusion = "Muitos aplicativos de inicializacao."
+        solution = "Desative a inicializacao de aplicativos desnecessarios (Gerenciador de Tarefas > Inicializacao)."
+        rule = self.build_fired_rule(29, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_slow_pc()
+
+    # R30:
+    @Rule(
+        AS.p1 << Problem(rule=L("pc_lento"), value=L(True)),
+        AS.p2 << Problem(rule=L("muitos_aplicativos_abertos"), value=L(True)),
+        salience=-30)
+    def slow_pc_many_apps_open(self, **ps):
+        conclusion = "Muitos aplicativos estao utilizando os recursos do computador."
+        solution = "Feche aplicativos e abas de navegador nao utilizados e reinicie o computador."
+        rule = self.build_fired_rule(30, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_slow_pc()
+
+    # Regras para Atualizacao do Windows
+    # R31:
+    @Rule(
+        AS.p1 << Problem(rule=L("atualizacao_falha"), value=L(True)),
+        AS.p2 << Problem(rule=L("conexao_instavel"), value=L(True)),
+        salience=-31)
+    def update_fails_no_stable_internet(self, **ps):
+        conclusion = "A atualizacao nao pode ser baixada ou instalada."
+        solution = "Conecte o dispositivo a energia e a uma conexao estavel de internet."
+        rule = self.build_fired_rule(31, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_windows_update()
+
+    # R32:
+    @Rule(
+        AS.p1 << Problem(rule=L("atualizacao_falha"), value=L(True)),
+        AS.p2 << Problem(rule=L("pouco_espaco_no_disco"), value=L(True)),
+        salience=-32)
+    def update_fails_low_disk_space(self, **ps):
+        conclusion = "Espaco de armazenamento insuficiente para a atualizacao."
+        solution = "Libere espaco no HD/SSD (pelo menos 20GB no Windows 64-bit) e execute a Atualizacao do Windows novamente."
+        rule = self.build_fired_rule(32, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_windows_update()
+
+    # R33:
+    @Rule(
+        AS.p1 << Problem(rule=L("atualizacao_falha"), value=L(True)),
+        AS.p2 << Problem(rule=L("data_e_hora_erradas"), value=L(True)),
+        salience=-33)
+    def update_fails_wrong_date_time(self, **ps):
+        conclusion = "Configuracoes de data e hora incorretas."
+        solution = "Configure a data e hora correta na Configuracoes > Hora & idioma."
+        rule = self.build_fired_rule(33, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_windows_update()
+
+    # R34:
+    @Rule(
+        AS.p1 << Problem(rule=L("atualizacao_falha"), value=L(True)),
+        AS.p2 << Problem(rule=L("erro_de_atualizacao_persiste"), value=L(True)),
+        salience=-34)
+    def update_fails_update_error_persists(self, **ps):
+        conclusion = "Arquivos de atualizacao corrompidos no cache de Atualizacao do Windows."
+        solution = "Limpe o cache de Atualizacao do Windows e execute a atualizacao novamente."
+        rule = self.build_fired_rule(34, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_windows_update()
+
