@@ -71,6 +71,62 @@ kb = (
      "expected_answer": ["nao", "n"],
      },
 
+     # Impressora
+    {"category":"printer",
+     "rule":"impressora_nao_funciona",
+     "question":"A sua impressora nao esta imprimindo ou respondendo? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    {"category":"printer",
+     "rule":"problema_de_conexao_da_impressora",
+     "question":"O cabo da impressora esta mal conectado ou Wi-Fi nao esta funcionando? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    {"category":"printer",
+     "rule":"trabalhos_presos_na_fila",
+     "question":"Os pedidos de impressao estra presos na fila? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    {"category":"printer",
+     "rule":"impressora_offline",
+     "question":"A impressora mostra o status offline? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    # Tela Azul
+    {"category":"blue_screen",
+     "rule":"tela_azul",
+     "question":"Voce esta tendo um erro de Tela Azul? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    {"category":"blue_screen",
+     "rule":"novo_componente_adicionado",
+     "question":"Voce adicionou algum componente antes do error acontecer? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    {"category":"blue_screen",
+     "rule":"nao_reinicia",
+     "question":"O computador tem problemas ao reiniciar? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    {"category":"blue_screen",
+     "rule":"aviso_no_gerenciador_de_dispositivos",
+     "question":"Algum dispositivo mostra um sinal de aviso (!) no Gerenciador de Dispositivos? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    {"category":"blue_screen",
+     "rule":"passos_anteriores_falharam",
+     "question":"O problema persiste apos tentar os passos anteriores? ",
+     "expected_answer": ["sim", "s"],
+     },
+
 )
 
 

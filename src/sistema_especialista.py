@@ -191,6 +191,19 @@ class SistemaEspecialista(KnowledgeEngine):
         ignore_question = "sem_wifi"
         self.ask_question(question_filter, ignore_question, extra_questions)
 
+    # Realiza as perguntas relacionadas a categoria 'printer'
+    def ask_printer(self):
+        extra_questions = None
+        question_filter = "printer"
+        ignore_question = None
+        self.ask_question(question_filter, ignore_question, extra_questions)
+
+    # Realiza as perguntas relacionadas a categoria 'blue_screen'
+    def ask_blue_screen(self):
+        extra_questions = ['pouco_espaco_no_disco']
+        question_filter = "blue_screen"
+        ignore_question = "tela_azul"
+        self.ask_question(question_filter, ignore_question, extra_questions)
 
 
 
@@ -312,7 +325,111 @@ class SistemaEspecialista(KnowledgeEngine):
         if not self.eval_solution(conclusion, solution, rule):
             self.ask_wifi()
 
+    # Regras de Impressora
+    # R10:
+    @Rule(
+        AS.p1 << Problem(rule=L("impressora_nao_funciona"), value=L(True)),
+        AS.p2 << Problem(rule=L("impressora_offline"), value=L(True)),
+        salience=-10)
+    def printer_offline(self, **ps):
+        conclusion = "Impressora esta no modo offline."
+        solution = "Mude o status da impressora para online em Configuracoes > Bluetooth & Outros Dispositivos > Impressoras."
+        rule = self.build_fired_rule(10, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_printer()
 
+    # R11:
+    @Rule(
+        AS.p1 << Problem(rule=L("impressora_nao_funciona"), value=L(True)),
+        AS.p2 << Problem(rule=L("trabalhos_presos_na_fila"), value=L(True)),
+        salience=-11)
+    def printer_jobs_stuck_queue(self, **ps):
+        conclusion = "Problema no spooler da impressora."
+        solution = "Limpe e reinicie o servico spooler da impressora."
+        rule = self.build_fired_rule(11, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_printer()
 
+    # R12:
+    @Rule(
+        AS.p1 << Problem(rule=L("impressora_nao_funciona"), value=L(True)),
+        AS.p2 << Problem(rule=L("problema_de_conexao_da_impressora"), value=L(True)),
+        salience=-12)
+    def printer_connection_problem(self, **ps):
+        conclusion = "Problema de conexao da impressora."
+        solution = "Verifique o cabo USB ou a conexao sem fio da impressora."
+        rule = self.build_fired_rule(12, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_printer()
 
+    # R13:
+    @Rule(
+        AS.p1 << Problem(rule=L("impressora_nao_funciona"), value=L(True)),
+        salience=-13)
+    def printer_not_working(self, **ps):
+        conclusion = "Impressora esta travada."
+        solution = "Desligue a impressora da tomada, espere 30 segundos, e ligue-a novamente."
+        rule = self.build_fired_rule(13, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_printer()
 
+    # Regras da Tela Azul
+    # R14:
+    @Rule(
+        AS.p1 << Problem(rule=L("tela_azul"), value=L(True)),
+        AS.p2 << Problem(rule=L("novo_componente_adicionado"), value=L(True)),
+        salience=-14)
+    def blue_screen_new_hardware(self, **ps):
+        conclusion = "O componente recem instalado esta causando a tela azul."
+        solution = "Remova o novo componente e reinicie o computador."
+        rule = self.build_fired_rule(14, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_blue_screen()
+
+    # R15:
+    @Rule(
+        AS.p1 << Problem(rule=L("tela_azul"), value=L(True)),
+        AS.p2 << Problem(rule=L("nao_reinicia"), value=L(True)),
+        salience=-15)
+    def blue_screen_cannot_restart(self, **ps):
+        conclusion = "Windows nao consegue iniciar normalmente."
+        solution = "Inicie o computador no Modo de Seguranca para continuar a solucao do problema."
+        rule = self.build_fired_rule(15, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_blue_screen()
+
+    # R16:
+    @Rule(
+        AS.p1 << Problem(rule=L("tela_azul"), value=L(True)),
+        AS.p2 << Problem(rule=L("aviso_no_gerenciador_de_dispositivos"), value=L(True)),
+        salience=-16)
+    def blue_screen_device_manager_warning(self, **ps):
+        conclusion = "Driver de dispositivo com problema."
+        solution = "Abra o Gerenciador de Dispositivos e atualize o driver com o simbolo (!)."
+        rule = self.build_fired_rule(16, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_blue_screen()
+
+    # R17:
+    @Rule(
+        AS.p1 << Problem(rule=L("tela_azul"), value=L(True)),
+        AS.p2 << Problem(rule=L("pouco_espaco_no_disco"), value=L(True)),
+        salience=-17)
+    def blue_screen_low_disk_space(self, **ps):
+        conclusion = "Espaco insuficiente no disco."
+        solution = "Libere espaco no HD/SSD (Configuracoes > Sistema > Armazenamento)."
+        rule = self.build_fired_rule(17, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_blue_screen()
+
+    # R18:
+    @Rule(
+        AS.p1 << Problem(rule=L("tela_azul"), value=L(True)),
+        AS.p2 << Problem(rule=L("passos_anteriores_falharam"), value=L(True)),
+        salience=-18)
+    def blue_screen_steps_failed(self, **ps):
+        conclusion = "Problema de sistema persistente."
+        solution = "Restaure Windows usando a Restauracao do Sistema ou opcoes de restauracao."
+        rule = self.build_fired_rule(18, conclusion, **ps)
+        if not self.eval_solution(conclusion, solution, rule):
+            self.ask_blue_screen()
