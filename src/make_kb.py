@@ -139,6 +139,56 @@ def main():
 
 if __name__ == "__main__":
     main()
+    
+ # Tela Preta
+    {"category":"blank_screen",
+     "rule":"tela_preta",
+     "question":"A tela do monitor esta preta? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    {"category":"blank_screen",
+     "rule":"monitor_externo",
+     "question":"Voce esta usando um monitor externo ou cabo de display de video? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    {"category":"blank_screen",
+     "rule":"ponteiro_visivel",
+     "question":"Consegue ver o mouse na tela preta? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    {"category":"blank_screen",
+     "rule":"comecou_recentemente",
+     "question":"O problema comecou recentemente (nao apos uma atualizacao)? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    # Bluetooth
+    {"category":"bluetooth",
+     "rule":"problema_no_bluetooth",
+     "question":"O dispositivo bluetooth nao esta conectando / funcionando? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    {"category":"bluetooth",
+     "rule":"bluetooth_desativado",
+     "question":"Bluetooth esta desativado no seu computador? ",
+     "expected_answer": ["sim", "s"],
+     },
+    
+    {"category":"bluetooth",
+     "rule":"dispositivo_bluetooth_nao_esta_pronto",
+     "question":"O dispositivo bluetooth esta desligado, descarregado ou fora de alcance? ",
+     "expected_answer": ["sim", "s"],
+     },
+
+    {"category":"bluetooth",
+     "rule":"dispositivo_bluetooth_nao_aparece_no_gerenciador_de_dispositivos",
+     "question":"O dispositivo Bluetooth nao aparece nas configuracoes mas aparece no Gerenciador de Dispositivos? ",
+     "expected_answer": ["sim", "s"],
+     },
 
 
 
